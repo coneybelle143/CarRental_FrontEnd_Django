@@ -31,6 +31,7 @@ export function VehicleProvider({ children }) {
       startDate: booking.startDate ?? booking.start_date,
       endDate: booking.endDate ?? booking.end_date,
       amount: Number(booking.amount ?? booking.pricePerDay ?? 0),
+      totalPrice: Number(booking.amount ?? booking.total_price ?? booking.price ?? 0),
       vehicleName: booking.vehicleName || booking.vehicle_name || booking.carName || booking.vehicle_model || 'Vehicle',
       ownerName: booking.ownerName || booking.owner_name || booking.owner || '',
       renterName: booking.renterName || booking.renter_name || booking.renter_full_name || '',
@@ -196,39 +197,27 @@ export function VehicleProvider({ children }) {
 
   const isCarSaved = (vehicleId) => savedCars.includes(vehicleId);
 
-  const addRentalRecord = async (vehicle, renterInfo = {}) => {
-    const record = {
-      id: Date.now(),
-      vehicleId: vehicle.id,
-      vehicleName: `${vehicle.brand || ''} ${vehicle.name || ''}`.trim() || vehicle.name || 'Vehicle',
-      ownerName: vehicle.owner || '',
-      ownerEmail: vehicle.ownerEmail || '',
-      renterName: renterInfo.name || user?.fullName || 'Unknown',
-      renterEmail: renterInfo.email || user?.email || '',
-      renterId: renterInfo.id || user?.id,
-      startDate: new Date().toISOString(),
-      endDate: null,
-      amount: vehicle.pricePerDay || 0,
-      status: 'pending',
-    };
-    // The above record structure is for local storage.
-    // For API, we need to send data that matches the backend booking model.
+  const addRentalRecord = async (vehicle, rentalData = {}) => {
     if (!user) {
       console.error('User must be logged in to add a rental record.');
       return null;
     }
 
-    const nowIso = new Date().toISOString();
     const newBookingData = {
-      vehicle: vehicle.id, // Backend expects vehicle ID
-      renter: renterInfo.id || user.id,     // Backend expects renter ID
-      startDate: nowIso,
-      start_date: nowIso,
-      endDate: null, // Will be set upon return
-      end_date: null,
-      amount: vehicle.pricePerDay || 0,
+      vehicle: vehicle.id,
+      vehicleId: vehicle.id,
+      vehicleName: `${vehicle.brand || ''} ${vehicle.name || ''}`.trim() || 'Vehicle',
+      renter: user.id,
+      renterId: user.id,
+      renterName: user.fullName || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Renter',
+      startDate: rentalData.startDate,
+      start_date: rentalData.startDate,
+      endDate: rentalData.endDate,
+      end_date: rentalData.endDate,
+      amount: rentalData.totalPrice || rentalData.amount || vehicle.pricePerDay || 0,
+      days: rentalData.days,
+      notes: rentalData.notes,
       status: 'pending',
-      // Other fields as required by your backend booking model
     };
 
     try {
