@@ -545,6 +545,14 @@ function RenterDashboard() {
   const [viewingReport,   setViewingReport]   = useState(null);
   const [logSearchQuery,  setLogSearchQuery]  = useState('');
 
+  // Determine if a 'return_accepted' log report exists for the selected rental
+  const canAddCheckout = useMemo(() => {
+    if (!viewingReport) return false;
+    return reports.some(r =>
+      r.rentalId === viewingReport.rentalId && r.vehicleId === viewingReport.vehicleId && r.type === 'return_accepted'
+    );
+  }, [viewingReport, reports]);
+
   const refreshLogs = useCallback(() => { refresh(); }, [refresh]);
 
   const [filters, setFilters] = useState({ types: [], transmissions: [], fuels: [], minPrice: '', maxPrice: '' });
@@ -923,6 +931,7 @@ function RenterDashboard() {
                         <div style={{ background: 'rgba(245,158,11,.07)', border: '1px dashed rgba(245,158,11,.4)', borderRadius: C.r, padding: '14px 18px', marginBottom: 20, textAlign: 'center', fontSize: 13, color: '#92400e', lineHeight: 1.6 }}>
                           No check-out report has been added by the owner yet.
                         </div>
+                        {canAddCheckout && <div style={{ background: `${C.primaryLt}`, border: `1px solid ${C.primary}28`, borderRadius: C.r, padding: '14px 18px', marginBottom: 20, textAlign: 'center', fontSize: 13, color: `${C.primaryDk}`, lineHeight: 1.6 }}>The return of this vehicle has been accepted by the owner. You can now add a check-out report.</div>}
 
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 10, marginBottom: 20 }}>
                           {[
