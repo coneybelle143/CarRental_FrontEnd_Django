@@ -826,7 +826,24 @@ function DetailView({ report, ownerName, onEdit, onAddCheckout, onEditCheckout, 
             <button onClick={onEdit} style={{ padding: '9px 18px', border: `1.5px solid ${C.g200}`, borderRadius: C.r2, background: '#fff', color: C.g700, fontSize: 13, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
               <EditIcon /> Edit Check-in
             </button>
-            <button onClick={onAddCheckout} style={{ padding: '9px 22px', border: 'none', borderRadius: C.r2, background: `linear-gradient(135deg, ${C.primary}, ${C.primaryDk})`, color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, boxShadow: `0 4px 14px ${C.primary}50` }}>
+            <button
+              onClick={onAddCheckout}
+              disabled={false}
+              style={{
+                padding: '9px 22px',
+                border: 'none',
+                borderRadius: C.r2,
+                background: `linear-gradient(135deg, ${C.primary}, ${C.primaryDk})`,
+                color: '#fff',
+                fontSize: 13,
+                fontWeight: 700,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+                boxShadow: `0 4px 14px ${C.primary}50`,
+              }}
+            >
               <PlusIcon /> Add Check-out
             </button>
           </div>
@@ -849,6 +866,14 @@ export default function OwnerLogReport({ isOpen, onClose, ownerRentals, ownerNam
   const [view,     setView]     = useState('list');
   const [sel,      setSel]      = useState(null);
   const [delId,    setDelId]    = useState(null);
+  
+  // Determine if a 'return_accepted' log report exists for the selected rental
+  const canAddCheckout = useMemo(() => {
+    if (!sel) return false;
+    return reports.some(r =>
+      r.rentalId === sel.rentalId && r.vehicleId === sel.vehicleId && r.type === 'return_accepted'
+    );
+  }, [sel, reports]);
 
   const ownerVehicleNames = useMemo(() => new Set(ownerRentals.map(r => r.vehicleName)), [ownerRentals]);
 
@@ -979,6 +1004,7 @@ export default function OwnerLogReport({ isOpen, onClose, ownerRentals, ownerNam
           onBack={backToList}
           onUpdateSignatures={handleSigs}
           onReply={handleReply}
+          canAddCheckout={canAddCheckout}
         />
       )}
 
